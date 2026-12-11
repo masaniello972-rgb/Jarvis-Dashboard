@@ -110,6 +110,24 @@ textarea::placeholder{color:var(--muted)}
   background:linear-gradient(160deg, rgba(47,123,255,.25), rgba(56,225,255,.12))}
 .btn:hover{border-color:var(--cyan)}
 .spark{width:100%; height:90px; display:block; margin-top:8px}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.btn,.btn-small{min-height:44px;cursor:pointer;font:inherit}
+.btn-small{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:999px;font-weight:600;border:1px solid var(--line-strong);color:var(--ink);background:rgba(56,225,255,.08)}
+.btn-primary{background:linear-gradient(160deg,rgba(47,123,255,.55),rgba(56,225,255,.28));border-color:var(--cyan)}
+.btn-danger{border-color:rgba(251,113,133,.6);color:#fecdd3;background:rgba(251,113,133,.10)}
+.item-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.item-main{flex:1;min-width:180px}
+.done-title{color:var(--muted);text-decoration:line-through}
+.form-box{border:1px solid var(--line-strong);border-radius:18px;padding:16px;margin:14px 0;background:rgba(4,10,22,.55)}
+.form-box[hidden]{display:none}
+.field{margin-bottom:12px}
+.field label{display:block;color:var(--ink-2);font-weight:600;margin-bottom:5px}
+.field input,.field select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(4,10,22,.8);color:var(--ink);padding:10px 12px;font:inherit}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.form-row{grid-template-columns:1fr}.time-chip{min-width:64px}}
+.error{color:#fecdd3;min-height:1.4em}
+.save-note{color:var(--cyan);font-weight:600}
 footer{margin-top:26px; color:var(--muted); font-size:13px; text-align:center}
 </style>
 </head>
@@ -131,8 +149,8 @@ footer{margin-top:26px; color:var(--muted); font-size:13px; text-align:center}
   <span class="example">Dati di esempio di una persona mediamente impegnata nel quotidiano — generici, modificabili, nessun dato reale</span>
 
   <section class="kpis" aria-label="Panoramica della giornata">
-    <div class="kpi"><div class="label">Impegni di oggi</div><div class="value">6</div><div class="delta muted">Ritmo tranquillo, con pause</div></div>
-    <div class="kpi"><div class="label">Attività completate</div><div class="value">3 di 7</div><div class="bar green"><i style="width:43%"></i></div><div class="delta muted">Buon andamento</div></div>
+    <div class="kpi"><div class="label">Impegni di oggi</div><div class="value" id="kpi-impegni">8</div><div class="delta muted">Ritmo tranquillo, con pause</div></div>
+    <div class="kpi"><div class="label">Attività completate</div><div class="value" id="kpi-completate">0 di 0</div><div class="bar green"><i id="kpi-completate-bar" style="width:0%"></i></div><div class="delta muted">Buon andamento</div></div>
     <div class="kpi"><div class="label">Tempo libero</div><div class="value">3 h</div><div class="delta up">● Serata libera dalle 20:00</div></div>
     <div class="kpi"><div class="label">Energia</div><div class="value">78%</div><div class="bar green"><i style="width:78%"></i></div><div class="delta muted">Sonno regolare stanotte</div></div>
     <div class="kpi"><div class="label">Passi di oggi</div><div class="value">6.420</div><div class="delta muted">Obiettivo 8.000 passi</div></div>
@@ -142,16 +160,29 @@ footer{margin-top:26px; color:var(--muted); font-size:13px; text-align:center}
   <main class="grid">
     <section class="card wide">
       <h2>Agenda di oggi — equilibrata</h2>
-      <ul class="clean">
-        <li><span class="time-chip">07:30</span><span><strong>Sveglia e colazione</strong><br><span class="muted">Avvio tranquillo, caffè e controllo della giornata</span></span><span class="badge ok">Mattina</span></li>
-        <li><span class="time-chip">09:00</span><span><strong>Lavoro</strong><br><span class="muted">Attività principali, una riunione breve e messaggi da gestire</span></span><span class="badge info">Lavoro</span></li>
-        <li><span class="time-chip">13:00</span><span><strong>Pausa pranzo</strong><br><span class="muted">Pausa vera, lontano dallo schermo</span></span><span class="badge ok">Pausa</span></li>
-        <li><span class="time-chip">15:00</span><span><strong>Attività e pratica personale</strong><br><span class="muted">Una pratica da chiudere e un progetto personale da portare avanti</span></span><span class="badge mid">Pratica</span></li>
-        <li><span class="time-chip">17:30</span><span><strong>Spesa e commissioni</strong><br><span class="muted">Supermercato, farmacia e una commissione in centro</span></span><span class="badge info">Commissioni</span></li>
-        <li><span class="time-chip">18:30</span><span><strong>Passeggiata o sport leggero</strong><br><span class="muted">Mezz'ora di movimento all'aria aperta</span></span><span class="badge ok">Benessere</span></li>
-        <li><span class="time-chip">20:00</span><span><strong>Cena</strong><br><span class="muted">Cena tranquilla a casa</span></span><span class="badge ok">Casa</span></li>
-        <li><span class="time-chip">21:30</span><span><strong>Film, musica o relax</strong><br><span class="muted">Serata libera, poi preparazione per domani</span></span><span class="badge info">Relax</span></li>
-      </ul>
+      <p class="save-note">Le modifiche si salvano su questo telefono.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="agenda-new">+ Nuovo impegno</button>
+        <button type="button" class="btn-small" id="reset-examples">Ripristina esempi</button>
+        <button type="button" class="btn-small" id="export-json">Esporta JSON</button>
+        <label class="btn-small" for="import-json">Importa JSON</label>
+        <input type="file" id="import-json" accept="application/json,.json" hidden>
+      </div>
+      <form class="form-box" id="agenda-form" hidden novalidate>
+        <h3 id="agenda-form-title">Nuovo impegno</h3>
+        <div class="form-row">
+          <div class="field"><label for="agenda-start">Ora inizio *</label><input type="time" id="agenda-start" required></div>
+          <div class="field"><label for="agenda-end">Ora fine (facoltativa)</label><input type="time" id="agenda-end"></div>
+        </div>
+        <div class="field"><label for="agenda-title">Titolo *</label><input type="text" id="agenda-title" maxlength="120" placeholder="Esempio: Spesa e commissioni" required></div>
+        <div class="field"><label for="agenda-place">Luogo o nota (facoltativo)</label><input type="text" id="agenda-place" maxlength="160" placeholder="Esempio: Supermercato"></div>
+        <div class="field"><label for="agenda-priority">Priorità</label>
+          <select id="agenda-priority"><option value="bassa">Bassa</option><option value="media" selected>Media</option><option value="alta">Alta</option></select></div>
+        <p class="error" id="agenda-error" role="alert"></p>
+        <div class="actions"><button type="submit" class="btn btn-primary">Salva impegno</button><button type="button" class="btn-small" id="agenda-cancel">Annulla</button></div>
+      </form>
+      <ul class="clean" id="agenda-list"></ul>
+      <p class="hint" id="agenda-empty" hidden>Nessun impegno. Tocca “+ Nuovo impegno” per aggiungerne uno.</p>
     </section>
 
     <section class="card">
@@ -165,14 +196,18 @@ footer{margin-top:26px; color:var(--muted); font-size:13px; text-align:center}
 
     <section class="card">
       <h2>Priorità del giorno</h2>
-      <ul class="clean todo">
-        <li><label><input type="checkbox" data-store="todo-1" checked><span>Controllare messaggi e agenda</span></label><span class="badge ok">Fatto</span></li>
-        <li><label><input type="checkbox" data-store="todo-2"><span>Chiudere la pratica del pomeriggio</span></label><span class="badge mid">Oggi</span></li>
-        <li><label><input type="checkbox" data-store="todo-3"><span>Fare la spesa per la settimana</span></label><span class="badge info">Casa</span></li>
-        <li><label><input type="checkbox" data-store="todo-4"><span>Mezz'ora di passeggiata</span></label><span class="badge ok">Benessere</span></li>
-        <li><label><input type="checkbox" data-store="todo-5"><span>Prenotare il weekend con amici</span></label><span class="badge info">Tempo libero</span></li>
-      </ul>
-      <p class="hint">Le spunte restano salvate solo su questo dispositivo.</p>
+      <p class="save-note">Le modifiche si salvano su questo telefono.</p>
+      <div class="actions"><button type="button" class="btn btn-primary" id="priority-new">+ Nuova priorità</button></div>
+      <form class="form-box" id="priority-form" hidden novalidate>
+        <h3 id="priority-form-title">Nuova priorità</h3>
+        <div class="field"><label for="priority-title">Attività *</label><input type="text" id="priority-title" maxlength="120" placeholder="Esempio: Fare la spesa" required></div>
+        <div class="field"><label for="priority-level">Priorità</label>
+          <select id="priority-level"><option value="bassa">Bassa</option><option value="media" selected>Media</option><option value="alta">Alta</option></select></div>
+        <p class="error" id="priority-error" role="alert"></p>
+        <div class="actions"><button type="submit" class="btn btn-primary">Salva priorità</button><button type="button" class="btn-small" id="priority-cancel">Annulla</button></div>
+      </form>
+      <ul class="clean todo" id="priority-list"></ul>
+      <p class="hint" id="priority-empty" hidden>Nessuna priorità. Tocca “+ Nuova priorità” per aggiungerne una.</p>
     </section>
 
     <section class="card wide">
@@ -312,6 +347,190 @@ footer{margin-top:26px; color:var(--muted); font-size:13px; text-align:center}
       try { window.localStorage.setItem(key, box.checked ? "1" : "0"); } catch (e) { /* ignora */ }
     });
   });
+
+  // --- Impegni e priorità interattivi (localStorage) ---
+  function escapeHtml(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  var DEFAULT_AGENDA=[
+    {id:"a1",start:"07:30",end:"",title:"Sveglia e colazione",place:"Avvio tranquillo, caffè e controllo della giornata",priority:"bassa",done:false},
+    {id:"a2",start:"09:00",end:"",title:"Lavoro",place:"Attività principali, una riunione breve e messaggi da gestire",priority:"media",done:false},
+    {id:"a3",start:"13:00",end:"",title:"Pausa pranzo",place:"Pausa vera, lontano dallo schermo",priority:"bassa",done:false},
+    {id:"a4",start:"15:00",end:"",title:"Attività e pratica personale",place:"Una pratica da chiudere e un progetto personale da portare avanti",priority:"alta",done:false},
+    {id:"a5",start:"17:30",end:"",title:"Spesa e commissioni",place:"Supermercato, farmacia e una commissione in centro",priority:"media",done:false},
+    {id:"a6",start:"18:30",end:"",title:"Passeggiata o sport leggero",place:"Mezz'ora di movimento all'aria aperta",priority:"media",done:false},
+    {id:"a7",start:"20:00",end:"",title:"Cena",place:"Cena tranquilla a casa",priority:"bassa",done:false},
+    {id:"a8",start:"21:30",end:"",title:"Film, musica o relax",place:"Serata libera, poi preparazione per domani",priority:"bassa",done:false}
+  ];
+  var DEFAULT_PRIORITIES=[
+    {id:"p1",title:"Controllare messaggi e agenda",priority:"bassa",done:true},
+    {id:"p2",title:"Chiudere la pratica del pomeriggio",priority:"alta",done:false},
+    {id:"p3",title:"Fare la spesa per la settimana",priority:"media",done:false},
+    {id:"p4",title:"Mezz'ora di passeggiata",priority:"media",done:false},
+    {id:"p5",title:"Prenotare il weekend con amici",priority:"bassa",done:false}
+  ];
+  function loadList(key,fallback){
+    try{var raw=window.localStorage.getItem(key);if(raw){var v=JSON.parse(raw);if(Array.isArray(v))return v;}}catch(e){}
+    return JSON.parse(JSON.stringify(fallback));
+  }
+  function saveList(key,list){try{window.localStorage.setItem(key,JSON.stringify(list));}catch(e){}}
+  var agenda=loadList("jarvis-agenda-v1",DEFAULT_AGENDA);
+  var priorities=loadList("jarvis-priorities-v1",DEFAULT_PRIORITIES);
+  var editingAgendaId=null, editingPriorityId=null;
+  function uid(){return "id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
+  function badgeClass(p){return p==="alta"?"badge hot":(p==="media"?"badge mid":"badge ok");}
+  function badgeText(p){return p==="alta"?"Alta":(p==="media"?"Media":"Bassa");}
+  function makeBtn(text,cls,fn){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=text;b.addEventListener("click",fn);return b;}
+  function updateKpis(){
+    var doneA=agenda.filter(function(x){return x.done;}).length;
+    var doneP=priorities.filter(function(x){return x.done;}).length;
+    var total=agenda.length+priorities.length, done=doneA+doneP;
+    var k1=document.getElementById("kpi-impegni"); if(k1)k1.textContent=String(agenda.length);
+    var k2=document.getElementById("kpi-completate"); if(k2)k2.textContent=done+" di "+total;
+    var bar=document.getElementById("kpi-completate-bar"); if(bar)bar.style.width=(total?Math.round(done/total*100):0)+"%";
+  }
+  function renderAgenda(){
+    agenda.sort(function(a,b){return String(a.start).localeCompare(String(b.start));});
+    var ul=document.getElementById("agenda-list"); ul.textContent="";
+    document.getElementById("agenda-empty").hidden=agenda.length>0;
+    agenda.forEach(function(item){
+      var li=document.createElement("li");
+      var time=document.createElement("span");time.className="time-chip";
+      time.textContent=item.start+(item.end?"–"+item.end:"");
+      var main=document.createElement("span");main.className="item-main";
+      var title=document.createElement("strong");title.textContent=item.title;if(item.done)title.className="done-title";
+      main.appendChild(title);
+      if(item.place){main.appendChild(document.createElement("br"));var note=document.createElement("span");note.className="muted";note.textContent=item.place;main.appendChild(note);}
+      var actions=document.createElement("span");actions.className="item-actions";
+      actions.appendChild(makeBtn(item.done?"Non fatto":"Fatto","btn-small",function(){item.done=!item.done;saveList("jarvis-agenda-v1",agenda);renderAgenda();}));
+      actions.appendChild(makeBtn("Modifica","btn-small",function(){openAgendaForm(item);}));
+      actions.appendChild(makeBtn("Elimina","btn-small btn-danger",function(){
+        if(window.confirm("Eliminare l'impegno «"+item.title+"»?")){agenda=agenda.filter(function(x){return x.id!==item.id;});saveList("jarvis-agenda-v1",agenda);renderAgenda();}
+      }));
+      main.appendChild(actions);
+      var badge=document.createElement("span");badge.className=badgeClass(item.priority);badge.textContent=item.done?"Fatto":badgeText(item.priority);
+      li.appendChild(time);li.appendChild(main);li.appendChild(badge);ul.appendChild(li);
+    });
+    updateKpis();
+  }
+  function renderPriorities(){
+    var ul=document.getElementById("priority-list"); ul.textContent="";
+    document.getElementById("priority-empty").hidden=priorities.length>0;
+    priorities.forEach(function(item){
+      var li=document.createElement("li");
+      var label=document.createElement("label");
+      var box=document.createElement("input");box.type="checkbox";box.checked=!!item.done;
+      box.setAttribute("aria-label","Segna come fatta: "+item.title);
+      box.addEventListener("change",function(){item.done=box.checked;saveList("jarvis-priorities-v1",priorities);renderPriorities();});
+      var span=document.createElement("span");span.textContent=item.title;
+      label.appendChild(box);label.appendChild(span);
+      var main=document.createElement("span");main.className="item-main";main.appendChild(label);
+      var actions=document.createElement("span");actions.className="item-actions";
+      actions.appendChild(makeBtn(item.done?"Non fatto":"Fatto","btn-small",function(){item.done=!item.done;saveList("jarvis-priorities-v1",priorities);renderPriorities();}));
+      actions.appendChild(makeBtn("Modifica","btn-small",function(){openPriorityForm(item);}));
+      actions.appendChild(makeBtn("Elimina","btn-small btn-danger",function(){
+        if(window.confirm("Eliminare la priorità «"+item.title+"»?")){priorities=priorities.filter(function(x){return x.id!==item.id;});saveList("jarvis-priorities-v1",priorities);renderPriorities();}
+      }));
+      main.appendChild(actions);
+      var badge=document.createElement("span");badge.className=badgeClass(item.priority);badge.textContent=item.done?"Fatto":badgeText(item.priority);
+      li.appendChild(main);li.appendChild(badge);ul.appendChild(li);
+    });
+    updateKpis();
+  }
+  function openAgendaForm(item){
+    editingAgendaId=item?item.id:null;
+    document.getElementById("agenda-form-title").textContent=item?"Modifica impegno":"Nuovo impegno";
+    document.getElementById("agenda-start").value=item?item.start:"";
+    document.getElementById("agenda-end").value=item?(item.end||""):"";
+    document.getElementById("agenda-title").value=item?item.title:"";
+    document.getElementById("agenda-place").value=item?(item.place||""):"";
+    document.getElementById("agenda-priority").value=item?item.priority:"media";
+    document.getElementById("agenda-error").textContent="";
+    var f=document.getElementById("agenda-form");f.hidden=false;
+    document.getElementById(item?"agenda-title":"agenda-start").focus();
+    f.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function openPriorityForm(item){
+    editingPriorityId=item?item.id:null;
+    document.getElementById("priority-form-title").textContent=item?"Modifica priorità":"Nuova priorità";
+    document.getElementById("priority-title").value=item?item.title:"";
+    document.getElementById("priority-level").value=item?item.priority:"media";
+    document.getElementById("priority-error").textContent="";
+    var f=document.getElementById("priority-form");f.hidden=false;
+    document.getElementById("priority-title").focus();
+    f.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  document.getElementById("agenda-new").addEventListener("click",function(){openAgendaForm(null);});
+  document.getElementById("agenda-cancel").addEventListener("click",function(){document.getElementById("agenda-form").hidden=true;editingAgendaId=null;});
+  document.getElementById("agenda-form").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var start=document.getElementById("agenda-start").value;
+    var end=document.getElementById("agenda-end").value;
+    var title=document.getElementById("agenda-title").value.trim();
+    var place=document.getElementById("agenda-place").value.trim();
+    var priority=document.getElementById("agenda-priority").value;
+    var err=document.getElementById("agenda-error");
+    if(!start){err.textContent="Inserisci l'ora di inizio.";return;}
+    if(!title){err.textContent="Inserisci il titolo dell'impegno.";return;}
+    if(end&&end<start){err.textContent="L'ora di fine deve essere dopo l'ora di inizio.";return;}
+    if(editingAgendaId){
+      agenda.forEach(function(x){if(x.id===editingAgendaId){x.start=start;x.end=end;x.title=title;x.place=place;x.priority=priority;}});
+    }else{
+      agenda.push({id:uid(),start:start,end:end,title:title,place:place,priority:priority,done:false});
+    }
+    saveList("jarvis-agenda-v1",agenda);
+    document.getElementById("agenda-form").hidden=true;editingAgendaId=null;renderAgenda();
+  });
+  document.getElementById("priority-new").addEventListener("click",function(){openPriorityForm(null);});
+  document.getElementById("priority-cancel").addEventListener("click",function(){document.getElementById("priority-form").hidden=true;editingPriorityId=null;});
+  document.getElementById("priority-form").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var title=document.getElementById("priority-title").value.trim();
+    var priority=document.getElementById("priority-level").value;
+    if(!title){document.getElementById("priority-error").textContent="Inserisci l'attività.";return;}
+    if(editingPriorityId){
+      priorities.forEach(function(x){if(x.id===editingPriorityId){x.title=title;x.priority=priority;}});
+    }else{
+      priorities.push({id:uid(),title:title,priority:priority,done:false});
+    }
+    saveList("jarvis-priorities-v1",priorities);
+    document.getElementById("priority-form").hidden=true;editingPriorityId=null;renderPriorities();
+  });
+  document.getElementById("reset-examples").addEventListener("click",function(){
+    if(!window.confirm("Ripristinare gli impegni e le priorità di esempio? Le tue modifiche su questo telefono saranno sostituite."))return;
+    agenda=JSON.parse(JSON.stringify(DEFAULT_AGENDA));
+    priorities=JSON.parse(JSON.stringify(DEFAULT_PRIORITIES));
+    saveList("jarvis-agenda-v1",agenda);saveList("jarvis-priorities-v1",priorities);
+    renderAgenda();renderPriorities();
+  });
+  document.getElementById("export-json").addEventListener("click",function(){
+    var data=JSON.stringify({agenda:agenda,priorities:priorities},null,2);
+    var blob=new Blob([data],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="impegni-jarvis.json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  });
+  document.getElementById("import-json").addEventListener("change",function(ev){
+    var file=ev.target.files&&ev.target.files[0]; if(!file)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var data=JSON.parse(String(reader.result));
+        if(!data||!Array.isArray(data.agenda)||!Array.isArray(data.priorities))throw new Error("formato");
+        agenda=data.agenda.filter(function(x){return x&&x.start&&x.title;}).map(function(x){
+          return {id:String(x.id||uid()),start:String(x.start),end:String(x.end||""),title:String(x.title),place:String(x.place||""),priority:["bassa","media","alta"].indexOf(x.priority)>=0?x.priority:"media",done:!!x.done};
+        });
+        priorities=data.priorities.filter(function(x){return x&&x.title;}).map(function(x){
+          return {id:String(x.id||uid()),title:String(x.title),priority:["bassa","media","alta"].indexOf(x.priority)>=0?x.priority:"media",done:!!x.done};
+        });
+        saveList("jarvis-agenda-v1",agenda);saveList("jarvis-priorities-v1",priorities);
+        renderAgenda();renderPriorities();
+        window.alert("Impegni importati.");
+      }catch(e){window.alert("File non valido: importazione annullata.");}
+      ev.target.value="";
+    };
+    reader.readAsText(file);
+  });
+  renderAgenda();
+  renderPriorities();
 })();
 </script>
 </body>
