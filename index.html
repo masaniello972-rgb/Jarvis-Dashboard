@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#04070f" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Jarvis" />
+<link rel="icon" href="data:," />
+<title>Dashboard Jarvis</title>
+<style>
+:root{
+  --bg:#04070f; --bg2:#060d1a; --panel:#0a1526; --panel-2:#0c1a30;
+  --line:rgba(56,189,248,.22); --line-strong:rgba(56,189,248,.45);
+  --cyan:#38e1ff; --cyan-dim:#22b8d8; --blue:#2f7bff;
+  --ink:#eaf4ff; --ink-2:#c3d6ea; --muted:#8aa3bd;
+  --green:#34d399; --amber:#fbbf24; --red:#fb7185; --violet:#a78bfa;
+  --radius:26px;
+  --glow:0 0 0 1px rgba(56,225,255,.06), 0 0 24px rgba(34,184,216,.08);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size:15px; line-height:1.5;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(34,184,216,.14), transparent 60%),
+    radial-gradient(700px 420px at -10% 20%, rgba(37,99,235,.10), transparent 55%),
+    linear-gradient(180deg, var(--bg2), var(--bg) 320px);
+  background-color:var(--bg);
+  padding-bottom:max(env(safe-area-inset-bottom, 0px), 16px);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
+  background-image:
+    linear-gradient(rgba(56,189,248,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,.05) 1px, transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%, black 30%, transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%, black 30%, transparent 75%);
+}
+a{color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan); outline-offset:2px; border-radius:6px}
+.page{max-width:1180px; margin:0 auto; padding:22px 20px 40px; position:relative; z-index:1}
+header{display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:18px}
+.reactor{width:76px; height:76px; flex:none; border-radius:50%;
+  border:2px solid var(--line-strong); position:relative;
+  box-shadow:0 0 28px rgba(56,225,255,.35), inset 0 0 22px rgba(56,225,255,.35);}
+.reactor::before{content:""; position:absolute; inset:12px; border-radius:50%;
+  border:1px dashed rgba(56,225,255,.6); animation:spin 24s linear infinite;}
+.reactor::after{content:""; position:absolute; inset:26px; border-radius:50%;
+  background:radial-gradient(circle, #dff7ff 0%, var(--cyan) 45%, rgba(56,225,255,.15) 75%);}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.reactor::before{animation:none}}
+h1{margin:0; font-size:30px; letter-spacing:.04em; text-transform:uppercase}
+h1 .accent{color:var(--cyan)}
+.sub{color:var(--muted); margin-top:2px}
+.clock{margin-left:auto; text-align:right}
+.clock .time{font-size:38px; font-weight:700; color:var(--cyan); line-height:1.1; font-variant-numeric:tabular-nums}
+.clock .date{color:var(--ink-2); text-transform:capitalize}
+.example{border:1px dashed var(--line-strong); border-radius:999px; padding:6px 14px; color:var(--ink-2); font-size:13px; display:inline-block; margin-bottom:16px}
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:16px}
+.kpi{background:linear-gradient(160deg, var(--panel-2), var(--panel)); border:1px solid var(--line); border-radius:20px; padding:16px 18px; box-shadow:var(--glow)}
+.kpi .label{color:var(--muted); font-size:12px; letter-spacing:.12em; text-transform:uppercase}
+.kpi .value{font-size:28px; font-weight:800; margin:2px 0; font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:13px}
+.up{color:var(--green)} .down{color:var(--red)} .warn{color:var(--amber)}
+.grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px}
+.grid .wide{grid-column:span 2}
+@media (max-width:720px){.grid .wide{grid-column:span 1} h1{font-size:24px} .clock .time{font-size:30px}}
+.card{background:linear-gradient(160deg, var(--panel-2), var(--panel));
+  border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--glow)}
+.card h2{margin:0 0 10px; font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan)}
+.card p{color:var(--ink-2); margin:6px 0}
+.card .hint{color:var(--muted); font-size:13px}
+ul.clean{list-style:none; margin:0; padding:0}
+ul.clean li{display:flex; gap:12px; padding:9px 0; border-bottom:1px solid rgba(56,189,248,.10); align-items:flex-start}
+ul.clean li:last-child{border-bottom:0}
+.time-chip{flex:none; min-width:92px; color:var(--cyan); font-weight:700; font-variant-numeric:tabular-nums; font-size:13px; padding-top:2px}
+.badge{flex:none; margin-left:auto; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:999px; border:1px solid var(--line-strong); color:var(--ink-2)}
+.badge.hot{color:#0b1220; background:var(--red); border-color:transparent}
+.badge.mid{color:#0b1220; background:var(--amber); border-color:transparent}
+.badge.ok{color:#0b1220; background:var(--green); border-color:transparent}
+.badge.info{color:#0b1220; background:var(--cyan); border-color:transparent}
+.muted{color:var(--muted); font-size:13px}
+.bar{height:9px; border-radius:999px; background:rgba(138,163,189,.18); overflow:hidden; margin:6px 0 2px}
+.bar i{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--blue), var(--cyan))}
+.bar.green i{background:linear-gradient(90deg,#059669,var(--green))}
+.bar.amber i{background:linear-gradient(90deg,#d97706,var(--amber))}
+.row{display:flex; justify-content:space-between; gap:12px; align-items:baseline}
+table{width:100%; border-collapse:collapse; font-size:14px}
+td,th{padding:8px 4px; border-bottom:1px solid rgba(56,189,248,.10); text-align:left}
+th{color:var(--muted); font-size:12px; letter-spacing:.1em; text-transform:uppercase}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+.todo label{display:flex; gap:10px; align-items:flex-start; cursor:pointer; flex:1}
+.todo input{margin-top:4px; accent-color:var(--cyan); width:18px; height:18px; flex:none}
+.todo input:checked + span{color:var(--muted); text-decoration:line-through}
+textarea{width:100%; min-height:88px; resize:vertical; margin-top:8px;
+  background:rgba(4,10,22,.65); color:var(--ink); border:1px solid var(--line);
+  border-radius:14px; padding:10px 12px; font:inherit}
+textarea::placeholder{color:var(--muted)}
+.btn{display:inline-flex; align-items:center; gap:8px; margin-top:10px;
+  padding:11px 18px; border-radius:999px; font-weight:600; text-decoration:none;
+  border:1px solid var(--line-strong); color:var(--ink);
+  background:linear-gradient(160deg, rgba(47,123,255,.25), rgba(56,225,255,.12))}
+.btn:hover{border-color:var(--cyan)}
+.spark{width:100%; height:90px; display:block; margin-top:8px}
+footer{margin-top:26px; color:var(--muted); font-size:13px; text-align:center}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="reactor" aria-hidden="true"></div>
+    <div>
+      <h1>Dashboard <span class="accent">Jarvis</span></h1>
+      <div class="sub">La tua giornata in equilibrio · versione pubblica</div>
+    </div>
+    <div class="clock" aria-live="off">
+      <div class="time" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+    </div>
+  </header>
+
+  <span class="example">Dati di esempio di una persona mediamente impegnata nel quotidiano — generici, modificabili, nessun dato reale</span>
+
+  <section class="kpis" aria-label="Panoramica della giornata">
+    <div class="kpi"><div class="label">Impegni di oggi</div><div class="value">6</div><div class="delta muted">Ritmo tranquillo, con pause</div></div>
+    <div class="kpi"><div class="label">Attività completate</div><div class="value">3 di 7</div><div class="bar green"><i style="width:43%"></i></div><div class="delta muted">Buon andamento</div></div>
+    <div class="kpi"><div class="label">Tempo libero</div><div class="value">3 h</div><div class="delta up">● Serata libera dalle 20:00</div></div>
+    <div class="kpi"><div class="label">Energia</div><div class="value">78%</div><div class="bar green"><i style="width:78%"></i></div><div class="delta muted">Sonno regolare stanotte</div></div>
+    <div class="kpi"><div class="label">Passi di oggi</div><div class="value">6.420</div><div class="delta muted">Obiettivo 8.000 passi</div></div>
+    <div class="kpi"><div class="label">Budget del mese</div><div class="value">64%</div><div class="bar"><i style="width:64%"></i></div><div class="delta muted">Spese sotto controllo</div></div>
+  </section>
+
+  <main class="grid">
+    <section class="card wide">
+      <h2>Agenda di oggi — equilibrata</h2>
+      <ul class="clean">
+        <li><span class="time-chip">07:30</span><span><strong>Sveglia e colazione</strong><br><span class="muted">Avvio tranquillo, caffè e controllo della giornata</span></span><span class="badge ok">Mattina</span></li>
+        <li><span class="time-chip">09:00</span><span><strong>Lavoro</strong><br><span class="muted">Attività principali, una riunione breve e messaggi da gestire</span></span><span class="badge info">Lavoro</span></li>
+        <li><span class="time-chip">13:00</span><span><strong>Pausa pranzo</strong><br><span class="muted">Pausa vera, lontano dallo schermo</span></span><span class="badge ok">Pausa</span></li>
+        <li><span class="time-chip">15:00</span><span><strong>Attività e pratica personale</strong><br><span class="muted">Una pratica da chiudere e un progetto personale da portare avanti</span></span><span class="badge mid">Pratica</span></li>
+        <li><span class="time-chip">17:30</span><span><strong>Spesa e commissioni</strong><br><span class="muted">Supermercato, farmacia e una commissione in centro</span></span><span class="badge info">Commissioni</span></li>
+        <li><span class="time-chip">18:30</span><span><strong>Passeggiata o sport leggero</strong><br><span class="muted">Mezz'ora di movimento all'aria aperta</span></span><span class="badge ok">Benessere</span></li>
+        <li><span class="time-chip">20:00</span><span><strong>Cena</strong><br><span class="muted">Cena tranquilla a casa</span></span><span class="badge ok">Casa</span></li>
+        <li><span class="time-chip">21:30</span><span><strong>Film, musica o relax</strong><br><span class="muted">Serata libera, poi preparazione per domani</span></span><span class="badge info">Relax</span></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Focus del giorno</h2>
+      <p><strong>Una cosa importante, fatta bene</strong>: chiudere la pratica del pomeriggio e lasciare la serata libera.</p>
+      <div class="row"><span>Energia</span><strong>78%</strong></div><div class="bar green"><i style="width:78%"></i></div>
+      <div class="row"><span>Concentrazione</span><strong>70%</strong></div><div class="bar"><i style="width:70%"></i></div>
+      <div class="row"><span>Tempo per sé</span><strong>3 h</strong></div><div class="bar green"><i style="width:75%"></i></div>
+      <p class="hint">Tre priorità al massimo, il resto può aspettare domani.</p>
+    </section>
+
+    <section class="card">
+      <h2>Priorità del giorno</h2>
+      <ul class="clean todo">
+        <li><label><input type="checkbox" data-store="todo-1" checked><span>Controllare messaggi e agenda</span></label><span class="badge ok">Fatto</span></li>
+        <li><label><input type="checkbox" data-store="todo-2"><span>Chiudere la pratica del pomeriggio</span></label><span class="badge mid">Oggi</span></li>
+        <li><label><input type="checkbox" data-store="todo-3"><span>Fare la spesa per la settimana</span></label><span class="badge info">Casa</span></li>
+        <li><label><input type="checkbox" data-store="todo-4"><span>Mezz'ora di passeggiata</span></label><span class="badge ok">Benessere</span></li>
+        <li><label><input type="checkbox" data-store="todo-5"><span>Prenotare il weekend con amici</span></label><span class="badge info">Tempo libero</span></li>
+      </ul>
+      <p class="hint">Le spunte restano salvate solo su questo dispositivo.</p>
+    </section>
+
+    <section class="card wide">
+      <h2>Lavoro e progetti personali</h2>
+      <ul class="clean">
+        <li><span style="flex:1"><strong>Progetto di lavoro principale</strong><br><span class="muted">Avanzamento regolare · prossima tappa venerdì</span><span class="bar"><i style="width:65%"></i></span></span><span class="badge ok">65%</span></li>
+        <li><span style="flex:1"><strong>Organizzazione documenti personali</strong><br><span class="muted">Cartelle riordinate a metà</span><span class="bar green"><i style="width:50%"></i></span></span><span class="badge mid">50%</span></li>
+        <li><span style="flex:1"><strong>Corso online serale</strong><br><span class="muted">Due lezioni a settimana, senza fretta</span><span class="bar"><i style="width:40%"></i></span></span><span class="badge info">40%</span></li>
+        <li><span style="flex:1"><strong>Progetto casa: angolo lettura</strong><br><span class="muted">Lampada scelta, mensola da montare</span><span class="bar amber"><i style="width:30%"></i></span></span><span class="badge mid">30%</span></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Casa e commissioni</h2>
+      <ul class="clean">
+        <li><span>Spesa settimanale — lista pronta</span><span class="badge info">Oggi</span></li>
+        <li><span>Bolletta luce generica — scadenza tra 6 giorni</span><span class="badge mid">Scadenza</span></li>
+        <li><span>Manutenzione casa: filtro acqua da cambiare</span><span class="badge info">Casa</span></li>
+        <li><span>Piante da annaffiare</span><span class="badge ok">Fatto</span></li>
+        <li><span>Pacchi e resi: uno da ritirare</span><span class="badge mid">Oggi</span></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Salute e benessere</h2>
+      <div class="row"><span>Sonno stanotte</span><strong>7h 20m</strong></div><div class="bar green"><i style="width:85%"></i></div>
+      <div class="row"><span>Passi</span><strong>6.420 / 8.000</strong></div><div class="bar"><i style="width:80%"></i></div>
+      <div class="row"><span>Acqua</span><strong>1,4 L / 2 L</strong></div><div class="bar"><i style="width:70%"></i></div>
+      <div class="row"><span>Movimento</span><strong>35 min</strong></div><div class="bar green"><i style="width:70%"></i></div>
+      <p class="hint">Valori normali di esempio · passeggiata serale già in agenda.</p>
+    </section>
+
+    <section class="card">
+      <h2>Finanze personali</h2>
+      <div class="row"><span>Budget del mese utilizzato</span><strong>64%</strong></div><div class="bar"><i style="width:64%"></i></div>
+      <div class="row"><span>Spese fisse</span><strong>€ 780</strong></div>
+      <div class="row"><span>Spese variabili finora</span><strong>€ 420</strong></div>
+      <div class="row"><span>Obiettivo risparmio</span><strong>€ 180 / € 250</strong></div><div class="bar green"><i style="width:72%"></i></div>
+      <p class="hint">Numeri semplici di esempio, da adattare alle proprie abitudini.</p>
+    </section>
+
+    <section class="card wide">
+      <h2>Auto e spostamenti</h2>
+      <div class="row"><span>Auto personale generica</span><strong>Pronta</strong></div>
+      <div class="row"><span>Carburante</span><strong>68%</strong></div><div class="bar"><i style="width:68%"></i></div>
+      <div class="row"><span>Prossima manutenzione</span><strong>tra 2.500 km</strong></div><div class="bar amber"><i style="width:55%"></i></div>
+      <p class="hint">Controlli, fusibili, coppie di serraggio e codici OBD2 sono in AutoDiag.</p>
+      <a class="btn" href="https://masaniello972-rgb.github.io/Autodiagnosi-Toyota-Punto/">Apri AutoDiag</a>
+    </section>
+
+    <section class="card">
+      <h2>Famiglia, amici e tempo libero</h2>
+      <ul class="clean">
+        <li><span><strong>Famiglia</strong><br><span class="muted">Telefonata serale programmata</span></span><span class="badge ok">Oggi</span></li>
+        <li><span><strong>Amico A</strong><br><span class="muted">Caffè nel weekend da confermare</span></span><span class="badge info">Weekend</span></li>
+        <li><span><strong>Musica</strong><br><span class="muted">Playlist relax per la sera</span></span><span class="badge ok">Serata</span></li>
+        <li><span><strong>Film o libro</strong><br><span class="muted">Un film leggero o qualche capitolo</span></span><span class="badge info">Relax</span></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Meteo e notizie leggere</h2>
+      <ul class="clean">
+        <li><span class="time-chip">Meteo</span><span>16°C, sole e nuvole · ottimo per la passeggiata serale</span></li>
+        <li><span class="time-chip">Weekend</span><span>Tempo stabile, ideale per una gita breve</span></li>
+        <li><span class="time-chip">Città</span><span>Mercato locale sabato mattina, eventi in centro</span></li>
+        <li><span class="time-chip">Cultura</span><span>Nuova mostra in città e concerti nel weekend</span></li>
+      </ul>
+      <p class="hint">Titoli generici di esempio, da collegare a una fonte reale in seguito.</p>
+    </section>
+
+    <section class="card">
+      <h2>Giornata</h2>
+      <p>Appunti di oggi. Il testo resta salvato solo su questo dispositivo.</p>
+      <label class="hint" for="note-giornata">Appunti della giornata</label>
+      <textarea id="note-giornata" data-store="jarvis-note-giornata" placeholder="Esempio: chiamare, ricordare, organizzare…"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>Casa</h2>
+      <p>Spesa, commissioni e piccole cose da sistemare.</p>
+      <label class="hint" for="note-casa">Appunti per la casa</label>
+      <textarea id="note-casa" data-store="jarvis-note-casa" placeholder="Esempio: lista della spesa, filtro acqua…"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>Tempo libero</h2>
+      <p>Idee per la sera e per il weekend.</p>
+      <label class="hint" for="note-tempo-libero">Appunti tempo libero</label>
+      <textarea id="note-tempo-libero" data-store="jarvis-note-tempo-libero" placeholder="Esempio: film da vedere, gita, musica…"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>Note rapide</h2>
+      <p>Scrivi al volo, ritrova tutto qui alla prossima apertura.</p>
+      <label class="hint" for="note-rapide">Note rapide</label>
+      <textarea id="note-rapide" data-store="jarvis-note-rapide" placeholder="Un'idea, un promemoria, una cosa da non dimenticare…"></textarea>
+    </section>
+  </main>
+
+  <footer>Dashboard Jarvis · persona mediamente impegnata nel quotidiano · dati di esempio · appunti e spunte salvati localmente su questo dispositivo</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var clockEl = document.getElementById("clock");
+  var dateEl = document.getElementById("date");
+  function tick() {
+    var now = new Date();
+    clockEl.textContent = now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+    dateEl.textContent = now.toLocaleDateString("it-IT", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric"
+    });
+  }
+  tick();
+  setInterval(tick, 15000);
+
+  document.querySelectorAll("textarea[data-store]").forEach(function (area) {
+    var key = area.getAttribute("data-store");
+    try {
+      var saved = window.localStorage.getItem(key);
+      if (saved) area.value = saved;
+    } catch (e) { /* storage non disponibile */ }
+    area.addEventListener("input", function () {
+      try { window.localStorage.setItem(key, area.value); } catch (e) { /* ignora */ }
+    });
+  });
+
+  document.querySelectorAll("input[type=checkbox][data-store]").forEach(function (box) {
+    var key = "jarvis-" + box.getAttribute("data-store");
+    try {
+      var saved = window.localStorage.getItem(key);
+      if (saved !== null) box.checked = saved === "1";
+    } catch (e) { /* storage non disponibile */ }
+    box.addEventListener("change", function () {
+      try { window.localStorage.setItem(key, box.checked ? "1" : "0"); } catch (e) { /* ignora */ }
+    });
+  });
+})();
+</script>
+</body>
+</html>
